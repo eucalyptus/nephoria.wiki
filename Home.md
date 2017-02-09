@@ -1,4 +1,4 @@
-### cat torich.txt 
+### USER CONTEXT and TESTCONTROLLER classes...
 
 In [337]: from nephoria.testcontroller import TestController
 In [338]: from nephoria.usercontext import  UserContext
