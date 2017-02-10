@@ -774,7 +774,7 @@ ip:10.111.1.19 ---> 4.4.0
 ip:10.111.5.190 ---> 4.4.0
 ```
 
-### Fetch an image, show and image, filter by the name or location string of the image and root_device_type...
+### Fetch an image, show image, filter by the name or location string of the image and root_device_type...
 ```
 In [87]: emi = user.ec2.get_emi(root_device_type='instance-store', location='precise')
 In [88]: emi
@@ -834,7 +834,7 @@ In [82]: tc = TestController('10.111.1.72', password='foobar', log_level='DEBUG'
 # Create a user (if this user already exists it will just fetch and return that user, else create a new euca account/user)
 In [83]: user = tc.create_user_using_cloudadmin('testrunner', 'admin')
 
-# Fetch and image to run...
+# Fetch an image to run...
 In [84]: emi = user.ec2.get_emi(root_device_type='instance-store', not_platform='windows')
 
 # Create a key. This creates the keypair artifact in the cloud as well as saves the localcert locally with a .pem extension.
