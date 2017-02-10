@@ -1,16 +1,18 @@
 ### USER CONTEXT and TESTCONTROLLER classes...
-
+```
 In [337]: from nephoria.testcontroller import TestController
 In [338]: from nephoria.usercontext import  UserContext
-
+```
 
 ### A usercontext obj can be created with just Access, Secretkey and region... (if you already have this info)
+```
 In [339]: user = UserContext(aws_access_key='AKIAADKUYFA6DADUPO5H', aws_secret_key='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', region='h-14.autoqa.qa1.eucalyptus-systems.com')
+```
 
+### The usercontext has the service intefaces we support (ie ec2, iam, s3, etc). 
+Each of these has a nephoria test interface but also has both boto and boto3 interfaces within them. For example: user.ec2.connection as well as the user.ec2.boto2 interfaces are the boto ec2 boto interface. user.ec2.boto3 is the boto3 ec2 interface.  
 
-### The usercontext has the service intefaces we support (ie ec2, iam, s3, etc). Each of these has a nephoria test interface but also has both boto and boto3 interfaces within them. 
-For example: user.ec2.connection as well as the user.ec2.boto2 interfaces are the boto ec2 boto interface. user.ec2.boto3 is the boto3 ec2 interface.  
-
+```
 In [340]: user.ec2.get_volumes()
 Out[340]: [EuVolume:vol-9d5aed2b, EuVolume:vol-4c2bf377]
 
@@ -40,18 +42,19 @@ In [341]: user.iam.show_all_accounts()
 +----------------------------+--------------+
 | testrunner                 | 000365342570 |
 +----------------------------+--------------+
-
+```
 
 
 #### If you dont want to store your users creds in a script, files, etc. 'and' you have root access to your CLC (either locally or via remote ssh) you can 
 #### use the testcontroller class to find and populate the creds and region for you. This is also a way to recover lost creds w/o creating new keys...
 
 # Example. Create a testcontroller for a remote CLC at 10.10.5.10
+```
 In [342]: tc = TestController('10.10.5.10', password='mypassword', log_level='DEBUG')
-
-
+```
 #### Fetch an existing user by name....
 
+```
 In [344]: tc.get_user_by_name('testrunner', 'admin')
 Out[344]: UserContext:000365342570::testrunner::admin
 
@@ -79,9 +82,11 @@ Out[347]: 'AKIAAZQFBCJ22MVVFKX3'
 
 In [348]: user.secret_key
 Out[348]: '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'
+```
 
 #### Or quickly create a new user 
 
+```
 In [350]: user = tc.create_user_using_cloudadmin('matt', 'admin')
 
 In [351]: user.iam.show_user_summary()
@@ -101,10 +106,12 @@ In [351]: user.iam.show_user_summary()
 | | -- No Policies --                                           | |
 | +-------------------------------------------------------------+ |
 +-----------------------------------------------------------------+
-
+```
 
 ####fetch creds for an existing user
 
+
+```
 In [353]: user = tc.get_user_by_name('testrunner', 'admin')
 In [354]: user.
 user.CLASS_MAP                         user.aws_secret_access_key             user.ec2_access_key                    user.get_eucarc_attrs                  user.secret_key_id
@@ -126,12 +133,12 @@ user.aws_cloudwatch_url                user.creds_machine                     us
 user.aws_credential_file               user.critical                          user.euca_properties_url               user.s3                                user.user_id
 user.aws_elb_url                       user.domain                            user.eucalyptus_cert                   user.s3_url                            user.user_info
 user.aws_iam_url                       user.ec2                               user.eustore_url                       user.secret_key                        user.user_name
-
+```
 
 
 #### This method can be used to create the old school runtime config files (ie eucarc files) for a usercontext. This can write to a local or remote directly I believe. .
 
-
+```
 In [354]: user.create_local_creds?
 Type:        instancemethod
 String form: <bound method UserContext.create_local_creds of UserContext:000365342570::testrunner::admin>
@@ -157,9 +164,11 @@ an the local eucarc written will also reflect the new location.
 :param ziponly: boolean, if true only a zip archive will be created
 :return: list of filepaths
 
+```
 
 #### Or any usercontext can dump it's info to stdout or a logfile (if one was provided to the constructor) 
 
+```
 In [355]: user.show()
 [2017-02-09 13:35:33,252][INFO][UserContext:000365342570::testrunner::admin]: 
 +--------------------------+--------------------------------------------------------------------------+
@@ -281,21 +290,23 @@ In [355]: user.show()
 +--------------------------+--------------------------------------------------------------------------+
 | UNPARSED LINES           | None                                                                     |
 +--------------------------+--------------------------------------------------------------------------+
+```
 
 
 
 
+#### The empyrean service interface....
+The testcontroller.sysadmin interface is a combination host/linux and empyrean service interfaces. All of these are defined in the AdminApi project as they are not relevant to AWS, only Euca, Linux, system adminstration, etc..  
 
-##### The empyrean service interface....
-##### the testcontroller.sysadmin interface is a combination host/linux and empyrean service interfaces. All of these are defined in the AdminApi project as they
-are not relevant to AWS, only Euca, Linux, system adminstration, etc..  
-
-
+```
 In [33] from cloud_admin.services.serviceconnection import ServiceConnection
-In [34]: from cloud_admin.systemconnection import SystemConnection
 
+```
 
 # Example of creating the sysadmin interface outside of nephoria...
+
+```
+In [34]: from cloud_admin.systemconnection import SystemConnection
 In [35]: sysadmin = SystemConnection?
 Type:            type
 String form:     <class 'cloud_admin.systemconnection.SystemConnection'>
@@ -304,23 +315,28 @@ Init definition: SystemConnection(self, hostname, username='root', password=None
 Docstring:       <no docstring>
 
 In [37]: sysadmin = SystemConnection('10.10.5.10', password='mypassword')
-
+```
 
 ### The sys admin interface can show the status of backend from a services and linux host perspective....
 ### Some examples...
 
+```
 In [40]: tc.sysadmin
 Out[40]: 10.10.1.72:SystemConnection
 
-In [41]: tc.sysadmin.sho
+### show general info about a cloud's backend
+In [41]: tc.sysadmin.show
 tc.sysadmin.show_cloud_controllers       tc.sysadmin.show_components_summary      tc.sysadmin.show_objectstorage_gateways  tc.sysadmin.show_service_types_verbose
 tc.sysadmin.show_cloud_legacy_summary    tc.sysadmin.show_hosts                   tc.sysadmin.show_properties              tc.sysadmin.show_services
 tc.sysadmin.show_cluster_controllers     tc.sysadmin.show_machine_mappings        tc.sysadmin.show_properties_narrow       tc.sysadmin.show_storage_controllers
 tc.sysadmin.show_cluster_mappings        tc.sysadmin.show_nodes                   tc.sysadmin.show_service_types           tc.sysadmin.show_walrus_backends
 
-In [41]: tc.sysadmin.show_ser
-tc.sysadmin.show_service_types          tc.sysadmin.show_service_types_verbose  tc.sysadmin.show_services               
+              
 
+```
+### Show service states and info
+
+```
 In [41]: tc.sysadmin.show_services()
 [2017-02-09 13:55:59,583][INFO][UserContext::eucalyptus:admin]: 
 +-------------------+-------------------------------+-------+-------+----------------------------------------------------------------+
@@ -361,6 +377,9 @@ In [41]: tc.sysadmin.show_services()
 |pollednotifications|10.10.1.72                    |ENABLED|       |http://10.10.1.72:8773/services/PolledNotifications            |
 +-------------------+-------------------------------+-------+-------+----------------------------------------------------------------+
 
+```
+### Show properties, filter by properties containing a given string. ie 'network'....
+```
 In [42]: tc.sysadmin.show_prop
 tc.sysadmin.show_properties         tc.sysadmin.show_properties_narrow  
 
@@ -440,7 +459,11 @@ In [42]: tc.sysadmin.show_properties('network')
 +------------------------------------------------------+-------------------------------+-------+--+----------------------------------------+
 |one.cluster.networkmode                               |EDGE                           |       |T |Currently configured network mode       |
 +------------------------------------------------------+-------------------------------+-------+--+----------------------------------------+
+```
 
+### Fetch a given property, show, modify and update the property obj...
+
+```
 
 In [43]: prop = tc.sysadmin.get_property('objectstorage.max_metadata_request_size')
 
@@ -463,17 +486,21 @@ In [45]: prop.modify_value('311111')
 +---------------------------------------+--------------+-------+--+
 
 Out[45]: EucaProperty:objectstorage.max_metadata_request_size
+```
 
-In [46]: tc.sysadmin.sho
-tc.sysadmin.show_cloud_controllers       tc.sysadmin.show_components_summary      tc.sysadmin.show_objectstorage_gateways  tc.sysadmin.show_service_types_verbose
-tc.sysadmin.show_cloud_legacy_summary    tc.sysadmin.show_hosts                   tc.sysadmin.show_properties              tc.sysadmin.show_services
-tc.sysadmin.show_cluster_controllers     tc.sysadmin.show_machine_mappings        tc.sysadmin.show_properties_narrow       tc.sysadmin.show_storage_controllers
-tc.sysadmin.show_cluster_mappings        tc.sysadmin.show_nodes                   tc.sysadmin.show_service_types           tc.sysadmin.show_walrus_backends
+### Show or fetch host object for backend
+A eucahost combines the Adminapi machine class with eucalyptus service utilities specific to the host's role or services it's serving. An ssh connection is setup automatically along with relevant AWS service connections to represent the 'eucahost' obj..
 
+```
+from cloud_admin.hosts.eucahost import EucaHost
+from cloud_utils.system_utils.machine import Machine
+
+```
+
+### Show all hosts, the host info (cpu, mem, disk) as well as the service states, VMs on that machine, relevant processes. 
+
+```
 In [46]: tc.sysadmin.show_hosts()
-[2017-02-09 13:57:11,123][WARNING][UserContext::eucalyptus:admin]: Failed to fetch vmware brokers, vmware may not be supported on this cloud. Err:Failed to find corresponding class mapping for element: DescribeVMwareBrokers in namespace: msgs_eucalyptus_com_4_4_0
-[2017-02-09 13:57:11,852][WARNING][10.10.1.94:(['NC'])]: Cant get vm availability due to None value: status=None
-[2017-02-09 13:57:11,920][WARNING][10.10.1.208:(['NC'])]: Cant get vm availability due to None value: status=None
 [2017-02-09 13:57:14,924][INFO][UserContext::eucalyptus:admin]: 
 +--------------------------------+-----------------------------------------------------------------------------+
 | HOST:10.10.1.72               | EUCALYPTUS SERVICES:[ CLC ]                                                 |
@@ -580,33 +607,18 @@ In [46]: tc.sysadmin.show_hosts()
 |                                | --------------------------------------------------------------              |
 +--------------------------------+-----------------------------------------------------------------------------+
 
+```
 
-In [47]: node = tc.sysadmin.get_hosts_for_node_controllers(instanceid=ins.id)[0]
-KeyboardInterrupt
+### Fetch hosts based on their specific Eucalyptus service. 
+This can be done by 'tc.sysadmin.get_hosts_by_service_type(servicetype) or by a few canned service methods. Example below
+is a canned method for fetching all the node controller host objs..
 
-In [47]: ins.id
----------------------------------------------------------------------------
-NameError                                 Traceback (most recent call last)
-<ipython-input-47-9c49f6de5aae> in <module>()
-----> 1 ins.id
+### Find a node which is hosting a given instance, and grab the instance's xml from the node...
 
-NameError: name 'ins' is not defined
-
+```
 In [48]: node = tc.sysadmin.get_hosts_for_node_controllers(instanceid='i-33398373')[0]
 
 In [50]: instance_xml = node.helpers.node_controller.get_instance_xml_text('i-33398373')
-
-In [51]: print ins
-%install_default_config  %install_ext             %install_profiles        instance_xml             
-
-In [51]: print inst
-%install_default_config  %install_ext             %install_profiles        instance_xml             
-
-In [51]: print inst
-%install_default_config  %install_ext             %install_profiles        instance_xml             
-
-In [51]: print insta
-%install_default_config  %install_ext             %install_profiles        instance_xml             
 
 In [51]: print instance_xml
 <domain type='kvm' id='4'>
@@ -709,10 +721,11 @@ In [51]: print instance_xml
     <imagelabel>+107:+107</imagelabel>
   </seclabel>
 </domain>
-
+```
 
 
 #### Execute a command on all hosts or subset of hosts...
+```
 In [54]: for host in tc.sysadmin.get_hosts_for_storage_controllers():
     print host.sys('echo "My hostname is $(hostname)"', code=0)
    ....:     
@@ -724,33 +737,186 @@ In [59]: for host in tc.sysadmin.get_hosts_for_node_controllers():
    ....:     
 ['My hostname is d-24.qa1.eucalyptus-systems.com']
 ['My hostname is e-17.qa1.eucalyptus-systems.com']
+```
 
 ### Use code/exit code values to raise errors upon command failures ...or not...
 
+```
 In [60]: host.sys('ls filedoesnotexist')
 Out[60]: ['ls: cannot access filedoesnotexist: No such file or directory']
 
 In [61]: host.sys('ls filedoesnotexist', code=0)
----------------------------------------------------------------------------
-CommandExitCodeException                  Traceback (most recent call last)
-<ipython-input-61-2c89af53d12d> in <module>()
-----> 1 host.sys('ls filedoesnotexist', code=0)
-
-/Library/Python/2.7/site-packages/adminapi-1.4.3.0.1.1-py2.7.egg/cloud_utils/system_utils/machine.pyc in sys(self, cmd, verbose, timeout, listformat, code, net_namespace)
-    436             cmd = 'ip netns exec {0} {1}'.format(net_namespace, cmd)
-    437         return self.ssh.sys(cmd, verbose=verbose, timeout=timeout, listformat=listformat,
---> 438                             code=code)
-    439 
-    440     def cmd(self, cmd, verbose=True, timeout=120, listformat=False, net_namespace=None,
-
-/Library/Python/2.7/site-packages/adminapi-1.4.3.0.1.1-py2.7.egg/cloud_utils/net_utils/sshconnection.pyc in sys(self, cmd, verbose, timeout, listformat, enable_debug, code, check_alive)
-    447             raise CommandExitCodeException('Cmd:' + str(cmd) + ' failed with status code:' +
-    448                                            str(out['status']) + ", output:" + str(output),
---> 449                                            status=out['status'])
-    450         return output
-    451 
-
 CommandExitCodeException: "Cmd:ls filedoesnotexist failed with status code:2, output:['ls: cannot access filedoesnotexist: No such file or directory']"
+```
+
+### copy files to/from a given host...
+
+### fetch all hosts, print version info from that host's logger...
+tc.sysadmin._eucahosts is a dict of hosts with the {ip: hostobj}. 
+Example:
+```
+In [78]: for ip, host in tc.sysadmin._eucahosts.iteritems():
+    print "ip:{0} ---> {1}".format(ip, host.get_eucalyptus_version())
+   ....:     
+In [79]: for ip, host in tc.sysadmin._eucahosts.iteritems():
+    host.log.info("ip:{0} ---> {1}".format(ip, host.get_eucalyptus_version()))
+   ....:     
+
+[2017-02-09 17:48:59,460][INFO][10.111.5.217:(['CLC'])]: 
+ip:10.111.5.217 ---> 4.4.0
+[2017-02-09 17:48:59,596][INFO][10.111.1.22:(['UFS', 'SC', 'CC', 'WS'])]: 
+ip:10.111.1.22 ---> 4.4.0
+[2017-02-09 17:48:59,761][INFO][10.111.1.2:(['SC', 'CC'])]: 
+ip:10.111.1.2 ---> 4.4.0
+[2017-02-09 17:48:59,928][INFO][10.111.1.19:(['NC'])]: 
+ip:10.111.1.19 ---> 4.4.0
+[2017-02-09 17:49:00,096][INFO][10.111.5.190:(['NC'])]: 
+ip:10.111.5.190 ---> 4.4.0
+```
+
+### Fetch an image, show and image, filter by the name or location string of the image and root_device_type...
+```
+In [87]: emi = user.ec2.get_emi(root_device_type='instance-store', location='precise')
+In [88]: emi
+Out[88]: Image:emi-2a68fc7f
+
+In [89]: user.ec2.show_image(emi)
+[2017-02-09 17:53:40,620][INFO][EC2ops(admin:testrunner)]: 
++----------------------------------------------------------------------------------------------------------+
+|IMAGE ID: emi-2a68fc7f,    IMAGE NAME:preciseservercloudimgamd64disk1img-1486095746X                      |
++----------------------------------------------------------------------------------------------------------+
+|IMAGE SUMMARY:                                                                                            |
+|+---------+------+------------+---------+----------+--------+--------------+---------+                    |
+||VIRT TYPE|PUBLIC|  OWNER ID  |KERNEL ID|RAMDISK ID|PLATFORM|ROOT DEV TYPE |  STATE  |                    |
+|+---------+------+------------+---------+----------+--------+--------------+---------+                    |
+||   hvm   | True |000772500664|   None  |   None   | LINUX  |instance-store|available|                    |
+|+---------+------+------------+---------+----------+--------+--------------+---------+                    |
+|                                                                                                          |
+|IMAGE MANIFEST PATH:                                                                                      |
+|+--------------------------------------------------------------------------------------------------------+|
+||                                            IMAGE LOCATION:                                             ||
+|+--------------------------------------------------------------------------------------------------------+|
+|| testrunner-precise-server-cloudimg-amd64-disk1img/precise-server-cloudimg-amd64-disk1.img.manifest.xml ||
+|+--------------------------------------------------------------------------------------------------------+|
+|                                                                                                          |
+|IMAGE BLOCK DEVICE MAPPING: N/A                                                                           |
+|                                                                                                          |
+|IMAGE TAGS:                                                                                               |
+|+-----------------------------------+-----------------------------------------------------------------+   |
+||TAG NAME                           |TAG VALUE                                                        |   |
+|+-----------------------------------+-----------------------------------------------------------------+   |
+||URL                                |http://images.walrus.cloud.qa1.eucalyptus-systems.com:8773       |   |
+||                                   |/precise-server-cloudimg-amd64-disk1.img                         |   |
+|+-----------------------------------+-----------------------------------------------------------------+   |
+||source                             |http://images.walrus.cloud.qa1.eucalyptus-systems.com:8773       |   |
+||                                   |/precise-server-cloudimg-amd64-disk1.img                         |   |
+|+-----------------------------------+-----------------------------------------------------------------+   |
+||eutester-created                   |                                                                 |   |
+|+-----------------------------------+-----------------------------------------------------------------+   |
+||Nephoria Test Image: Fri Feb  3    |                                                                 |   |
+||04:22:27 2017                      |                                                                 |   |
+|+-----------------------------------+-----------------------------------------------------------------+   |
+||size                               |(3, '/disk1/storage/precise-server-cloudimg-amd64-disk1_img      |   |
+||                                   |/precise-server-cloudimg-amd64-disk1.img')                       |   |
+|+-----------------------------------+-----------------------------------------------------------------+   |
+|                                                                                                          |
++----------------------------------------------------------------------------------------------------------+
+```
+
+
+### Create a user, key, and security group. Run an instance with that user, connect and run commands on that instance.
+
+```
+# Create the testcontroller obj...
+In [81]: from nephoria.testcontroller import TestController
+In [82]: tc = TestController('10.111.1.72', password='foobar', log_level='DEBUG')
+
+# Create a user (if this user already exists it will just fetch and return that user, else create a new euca account/user)
+In [83]: user = tc.create_user_using_cloudadmin('testrunner', 'admin')
+
+# Fetch and image to run...
+In [84]: emi = user.ec2.get_emi(root_device_type='instance-store', not_platform='windows')
+
+# Create a key. This creates the keypair artifact in the cloud as well as saves the localcert locally with a .pem extension.
+In [90]: key = user.ec2.create_keypair_and_localcert('mytestkey')
+In [92]: ll | grep mytestkey
+-rw-------+ 1 joeuser  staff      1757 Feb  9 17:55 mytestkey.pem
+
+# Create a security group and authorize the group for ssh and icmp...
+In [93]: securitygroup = user.ec2.add_group('newgroup')
+
+In [95]: user.ec2.authorize_group(securitygroup, protocol='tcp', port=22)
+Out[95]: True
+
+In [96]: user.ec2.authorize_group(securitygroup, protocol='icmp', port=-1)
+Out[96]: True
+
+Now run an instance. The run_image method verifies certain cloud artifacts are in place, show information about the state of the ec2 service, existing VMs, etc. The method will also attempt to provide a root connection to the VM when it is available if the 'autoconnect' flag is provided. By default this is set to 'True'.
+
+ins = user.ec2.run_image(image=emi, keypair=key, zone='one', group=securitygroup, vmtype='m1.small', min=1)[0]
+
+# The instance obj is an extension of the Adminapi Machine class plus an ec2 interface and utils. 
+# Some example utilities...
+
+# Run a command over ssh
+In [100]: ins.sys('free')
+[2017-02-09 18:03:49,926][DEBUG][i-6a8d83ae]: [root@10.111.75.57]# free
+[2017-02-09 18:03:50,101][DEBUG][i-6a8d83ae]: 
+             total       used       free     shared    buffers     cached
+Mem:        245316     184800      60516          0      20140     123972
+-/+ buffers/cache:      40688     204628
+Swap:            0          0          0
+
+#Transfer a file to/from...
+ins.ssh.sftp_get()
+ins.ssh.sftp_put()
+
+#work with a remote file obj on the instance as a local file obj
+In [102]: rem_file = ins.ssh.sftp.open('newfile', 'w')
+
+In [103]: rem_file.write('woot')
+
+In [104]: rem_file.close()
+
+In [105]: ins.sys('ls; cat newfile')
+[2017-02-09 18:06:01,658][DEBUG][i-6a8d83ae]: [root@10.111.75.57]# ls; cat newfile
+[2017-02-09 18:06:01,861][DEBUG][i-6a8d83ae]: 
+newfile
+woot
+[2017-02-09 18:06:01,861][DEBUG][i-6a8d83ae]: done with exec
+Out[105]: ['newfile', 'woot']
+
+
+# fetch and/or show network stats, interface info...
+In [106]: ins.show_network_interfaces_delta()
+[2017-02-09 18:06:19,582][INFO][i-6a8d83ae]: Time Elapsed Since Last Update: None
++-----+----+----+-----------+----+----+----+-------+----+--------+----+----+----+----+----+------+----+
+|IFACE|RXFR|RXMU|RXBYTES    |RXFI|RXER|TXDR|TXBYTES|TXCO|RXPACKET|TXCO|RXDR|RXCO|TXFI|TXER|TXPACK|TXCA|
++-----+----+----+-----------+----+----+----+-------+----+--------+----+----+----+----+----+------+----+
+|lo   |0   |0   |0          |0   |0   |0   |0      |0   |0       |0   |0   |0   |0   |0   |0     |0   |
++-----+----+----+-----------+----+----+----+-------+----+--------+----+----+----+----+----+------+----+
+|eth0 |0   |0   |14531306169|0   |0   |0   |1186810|0   |14745371|0   |0   |0   |0   |0   |15980 |0   |
++-----+----+----+-----------+----+----+----+-------+----+--------+----+----+----+----+----+------+----+
+
+
+#Work with block devices..
+In [107]: ins.show_block_device_mapping()
+[2017-02-09 18:06:51,119][INFO][i-6a8d83ae]: 
++------------------------------------------------------------------------+
+|BLOCK DEVICE MAP                                                        |
++------------------------------------------------------------------------+
+|+------+---------+-------+------+----+---------+------+---------+------+|
+||DEVICE|VOLUME_ID|SNAP_ID|D.O.T.|SIZE|EPHEMERAL|NO DEV|ATTACH TM|STATUS||
+|+------+---------+-------+------+----+---------+------+---------+------+|
+|+------+---------+-------+------+----+---------+------+---------+------+|
++------------------------------------------------------------------------+
+
+
+
+
+
+
+```
 
 
 
